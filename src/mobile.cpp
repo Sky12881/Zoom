@@ -89,7 +89,9 @@ bool AndroidZoomLayer::init(CCNode* sceneLayer) {
 	this->setTouchEnabled(true);
 
 	m_backMenu->setTouchPriority(CCDirector::sharedDirector()->getTouchDispatcher()->getTargetPrio());
-	CCDirector::sharedDirector()->getTouchDispatcher()->registerForcePrio(m_backMenu, 2);
+	// Geode v6: registerForcePrio gained an extra int parameter.
+	// TODO(2.2091): verify this value against the 2.2091 bindings (Cocos2d.bro).
+	CCDirector::sharedDirector()->getTouchDispatcher()->registerForcePrio(m_backMenu, 2, 0);
 
 	geode::log::info("AndroidZoomLayer initialized!");
 	return true;
@@ -242,7 +244,13 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
 	void customSetup() {
 		PauseLayer::customSetup();
 
-		auto rightButtonMenu = getChildByID("right-button-menu");
+		// 2.2091 moved the pause menu's contents into their own layer, so the menu
+		// may no longer be a direct child of the PauseLayer
+		auto rightButtonMenu = this->getChildByIDRecursive("right-button-menu");
+		if (!rightButtonMenu) {
+			geode::log::warn("Couldn't find right-button-menu, not adding the zoom button");
+			return;
+		}
 
 		auto zoomButtonSprite = CircleButtonSprite::createWithSprite("zoom_button.png"_spr, 1.0f, CircleBaseColor::Green, CircleBaseSize::MediumAlt);
 		zoomButtonSprite->getTopNode()->setScale(1.0f);

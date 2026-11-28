@@ -20,6 +20,11 @@
 #include <Geode/loader/GameEvent.hpp>
 #include <Geode/loader/SettingV3.hpp>
 
+// Geode v6 trimmed its includes, so pull in what GetAsyncKeyState/VK_MBUTTON need explicitly
+#ifdef GEODE_IS_WINDOWS
+#include <windows.h>
+#endif
+
 using namespace geode::prelude;
 
 WindowsZoomManager* WindowsZoomManager::get() {
@@ -239,9 +244,10 @@ class $modify(PlayLayer) {
 		PlayLayer::startGame();
 	}
 
-	bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+	// 2.2091: PlayLayer::init lost its useReplay parameter (confirmed by the generated bindings)
+	bool init(GJGameLevel* level, bool dontCreateObjects) {
 		WindowsZoomManager::get()->onResume();
-		return PlayLayer::init(level, useReplay, dontCreateObjects);
+		return PlayLayer::init(level, dontCreateObjects);
 	}
 };
 
